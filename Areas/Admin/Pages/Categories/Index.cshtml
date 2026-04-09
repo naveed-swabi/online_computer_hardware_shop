@@ -1,0 +1,274 @@
+﻿@page
+@model OnlineComputerPartShop.Areas.Admin.Pages.Categories.IndexModel
+@{
+    ViewData["Title"] = "Manage Categories";
+}
+
+<style>
+    .categories-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+        overflow: hidden;
+    }
+
+    .categories-header {
+        background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+        color: white;
+        padding: 25px 30px;
+    }
+
+        .categories-header h2 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .categories-header p {
+            margin: 5px 0 0;
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+    .btn-create {
+        background: white;
+        color: #FF6B6B;
+        border: none;
+        border-radius: 50px;
+        padding: 1px 15px 5px 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        
+    }
+
+        .btn-create:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            color: #FF6B6B;
+            background: #f8f9fa;
+        }
+
+    .table-container {
+        padding: 20px;
+        background: #f8f9fa;
+    }
+
+    .category-table {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+
+        .category-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .category-table th {
+            padding: 15px 20px;
+            font-weight: 600;
+            border: none;
+        }
+
+        .category-table td {
+            padding: 15px 20px;
+            vertical-align: middle;
+            border-color: #f0f0f0;
+        }
+
+        .category-table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+            .category-table tbody tr:hover {
+                background: #f8f9ff;
+                transform: scale(1.01);
+                box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            }
+
+    .badge-product-count {
+        background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+        color: white;
+        padding: 5px 12px;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .btn-action {
+        padding: 8px 15px;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        margin: 0 3px;
+    }
+
+        .btn-action i {
+            margin-right: 5px;
+        }
+
+    .btn-edit {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        border: none;
+    }
+
+        .btn-edit:hover {
+            background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+            color: white;
+        }
+
+    .btn-delete {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border: none;
+    }
+
+        .btn-delete:hover {
+            background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+            color: white;
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 15px;
+    }
+
+        .empty-state i {
+            font-size: 80px;
+            color: #FF6B6B;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+    .product-preview {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+    }
+
+    .product-mini {
+        width: 30px;
+        height: 30px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: help;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="categories-card">
+        <div class="categories-header d-flex justify-content-between align-items-center">
+            <div>
+                <h2><i class="bi bi-grid-fill me-2"></i>Manage Categories</h2>
+                <p>Organize your products with categories</p>
+            </div>
+
+            <a href="/Admin/Categories/Create" class="btn-create">
+                <i class="bi bi-plus-circle-fill me-2"></i>Create New Category
+            </a>
+            
+        </div>
+
+        <div class="table-container">
+            @if (!Model.Categories.Any())
+            {
+                <div class="empty-state">
+                    <i class="bi bi-folder"></i>
+                    <h4>No Categories Found</h4>
+                    <p>Get started by creating your first category</p>
+                    <a asp-page="Create" class="btn-create">
+                        <i class="bi bi-plus-circle-fill me-2"></i>Create Category
+                    </a>
+                </div>
+            }
+            else
+            {
+                <table class="table category-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Category Name</th>
+                            <th>Description</th>
+                            <th>Products</th>
+                            <th>Created Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <tr>
+                                <td><span class="fw-bold">#@category.Id</span></td>
+                                <td>
+                                    <span class="fw-bold" style="color: #FF6B6B;">@category.Name</span>
+                                </td>
+                                <td>
+                                    @if (string.IsNullOrEmpty(category.Description))
+                                    {
+                                        <span class="text-muted fst-italic">No description</span>
+                                    }
+                                    else
+                                    {
+                                        <span>@(category.Description.Length > 50 ? category.Description.Substring(0, 50) + "..." : category.Description)</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge-product-count">
+                                        <i class="bi bi-box me-1"></i>@category.Products.Count
+                                    </span>
+                                    @if (category.Products.Any())
+                                    {
+                                        <div class="product-preview mt-1">
+                                            @foreach (var product in category.Products.Take(3))
+                                            {
+                                                <span class="product-mini" title="@product.Name">@product.Name.Substring(0, 1)</span>
+                                            }
+                                            @if (category.Products.Count > 3)
+                                            {
+                                                <span class="product-mini">+@(category.Products.Count - 3)</span>
+                                            }
+                                        </div>
+                                    }
+                                </td>
+                                <td>@category.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <a href="/Admin/Categories/Edit?id=@category.Id" class="btn-action btn-edit">
+                                        <i class="bi bi-pencil"></i>Edit
+                                    </a>
+                                    <a href="/Admin/Categories/Delete?id=@category.Id" class="btn-action btn-delete">
+                                        <i class="bi bi-trash"></i>Delete
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>

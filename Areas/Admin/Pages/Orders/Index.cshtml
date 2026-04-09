@@ -1,0 +1,345 @@
+﻿@page
+@model OnlineComputerPartShop.Areas.Admin.Pages.Orders.IndexModel
+@{
+    ViewData["Title"] = "Manage Orders";
+}
+
+<style>
+    .orders-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+        overflow: hidden;
+    }
+
+    .orders-header {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        padding: 25px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .orders-header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .orders-header h1 i {
+                font-size: 2rem;
+            }
+
+    .badge-count {
+        background: rgba(255,255,255,0.2);
+        color: white;
+        padding: 5px 12px;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        margin-left: 10px;
+    }
+
+    .table-container {
+        padding: 20px;
+        background: #f8f9fa;
+    }
+
+    .order-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 10px;
+        background: transparent;
+    }
+
+        .order-table thead th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: none;
+        }
+
+            .order-table thead th:first-child {
+                border-radius: 15px 0 0 15px;
+            }
+
+            .order-table thead th:last-child {
+                border-radius: 0 15px 15px 0;
+            }
+
+        .order-table tbody tr {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+
+            .order-table tbody tr:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(79, 172, 254, 0.15);
+            }
+
+        .order-table tbody td {
+            padding: 18px 20px;
+            vertical-align: middle;
+            border: none;
+        }
+
+            .order-table tbody td:first-child {
+                border-radius: 15px 0 0 15px;
+            }
+
+            .order-table tbody td:last-child {
+                border-radius: 0 15px 15px 0;
+            }
+
+    .order-id {
+        font-weight: 700;
+        color: #4facfe;
+        font-size: 1.1rem;
+    }
+
+    .customer-name {
+        font-weight: 600;
+        color: #333;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .customer-name i {
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+
+    .order-date {
+        color: #666;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+        .order-date i {
+            color: #4facfe;
+        }
+
+    .order-total {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: #28a745;
+    }
+
+    .payment-method {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .payment-credit {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .payment-paypal {
+        background: linear-gradient(135deg, #0070ba 0%, #003087 100%);
+        color: white;
+    }
+
+    .payment-cod {
+        background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        color: white;
+    }
+
+    .badge-status {
+        padding: 6px 14px;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .badge-processing {
+        background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        color: white;
+    }
+
+    .badge-shipped {
+        background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        color: white;
+    }
+
+    .badge-delivered {
+        background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+        color: white;
+    }
+
+    .badge-cancelled {
+        background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        color: white;
+    }
+
+    .btn-view {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 50px;
+        padding: 8px 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+        .btn-view:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 15px;
+    }
+
+        .empty-state i {
+            font-size: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .empty-state p {
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .order-table {
+            border-spacing: 0 8px;
+        }
+
+            .order-table tbody td {
+                padding: 12px;
+            }
+
+        .btn-view {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="orders-card">
+        <div class="orders-header">
+            <h1>
+                <i class="bi bi-box-seam"></i>
+                Manage Orders
+                <span class="badge-count">@Model.Orders.Count Total</span>
+            </h1>
+        </div>
+
+        <div class="table-container">
+            @if (!Model.Orders.Any())
+            {
+                <div class="empty-state">
+                    <i class="bi bi-inbox"></i>
+                    <h4>No Orders Found</h4>
+                    <p>There are no orders to display yet.</p>
+                </div>
+            }
+            else
+            {
+                <table class="order-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.Orders)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="order-id">#@order.Id</span>
+                                </td>
+                                <td>
+                                    <div class="customer-name">
+                                        <i class="bi bi-person-circle"></i>
+                                        @order.User?.FirstName @order.User?.LastName
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="order-date">
+                                        <i class="bi bi-calendar"></i>
+                                        @order.CreatedAt.ToString("MMM dd, yyyy")
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="order-total">$@order.TotalAmount.ToString("N2")</span>
+                                </td>
+                                <td>
+                                    @{
+                                        var paymentClass = order.PaymentMethod == "CreditCard" ? "payment-credit" :
+                                        (order.PaymentMethod == "PayPal" ? "payment-paypal" : "payment-cod");
+                                    }
+                                    <span class="payment-method @paymentClass">
+                                        <i class="bi @(order.PaymentMethod == "CreditCard" ? "bi-credit-card" :
+                                                                                                   (order.PaymentMethod == "PayPal" ? "bi-paypal" : "bi-cash"))"></i>
+                                @order.PaymentMethod
+                            </span>
+                        </td>
+                        <td>
+                            @{
+                                        var statusClass = order.OrderStatus == "Processing" ? "badge-processing" :
+                                        (order.OrderStatus == "Shipped" ? "badge-shipped" :
+                                        (order.OrderStatus == "Delivered" ? "badge-delivered" : "badge-cancelled"));
+                                    }
+                                    <span class="badge-status @statusClass">
+                                        <i class="bi @(order.OrderStatus == "Processing" ? "bi-hourglass-split" :
+                                                                                                   (order.OrderStatus == "Shipped" ? "bi-truck" :
+                                                                                                   (order.OrderStatus == "Delivered" ? "bi-check-circle" : "bi-x-circle")))"></i>
+                                @order.OrderStatus
+                            </span>
+                        </td>
+                        <td>
+                            <a href="/Admin/Orders/Details/@order.Id" class="btn-view">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                        </td>
+                    </tr>
+                                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>

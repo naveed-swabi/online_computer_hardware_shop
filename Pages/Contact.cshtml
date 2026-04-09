@@ -1,0 +1,173 @@
+﻿@page
+@{
+    ViewData["Title"] = "Contact Us";
+}
+
+<style>
+    .contact-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 60px 0;
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+        .contact-header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+    .contact-info-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        text-align: center;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+        transition: transform 0.3s ease;
+    }
+
+        .contact-info-card:hover {
+            transform: translateY(-5px);
+        }
+
+    .contact-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        margin: 0 auto 15px;
+    }
+
+    .contact-form-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .form-control {
+        border-radius: 10px;
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+    }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102,126,234,0.25);
+        }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 50px;
+        padding: 12px 40px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+            color: white;
+        }
+
+    .map-container {
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        margin-top: 40px;
+    }
+</style>
+
+<div class="contact-header">
+    <div class="container">
+        <h1>Contact Us</h1>
+        <p>We'd love to hear from you! Get in touch with our team</p>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Contact Information Cards -->
+    <div class="row mb-5">
+        <div class="col-md-4">
+            <div class="contact-info-card">
+                <div class="contact-icon">
+                    <i class="bi bi-geo-alt"></i>
+                </div>
+                <h5>Visit Us</h5>
+                <p>Varna, ul. Han Asparuh 50<br>8000 Varna, Bulgaria<br>Overdraft Line of Credit</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="contact-info-card">
+                <div class="contact-icon">
+                    <i class="bi bi-envelope"></i>
+                </div>
+                <h5>Email Us</h5>
+                <p>support@computerpartshop.com<br>sales@computerpartshop.com<br>careers@computerpartshop.com</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="contact-info-card">
+                <div class="contact-icon">
+                    <i class="bi bi-telephone"></i>
+                </div>
+                <h5>Call Us</h5>
+                <p>Customer Support: +359 56 123 456<br>Sales: +359 56 123 457<br>Mon-Fri: 9AM - 6PM EET</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Form -->
+    <div class="row">
+        <div class="col-md-6 mx-auto">
+            <div class="contact-form-card">
+                <h3 class="text-center mb-4">Send Us a Message</h3>
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Your Name</label>
+                        <input type="text" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Subject</label>
+                        <input type="text" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Message</label>
+                        <textarea class="form-control" rows="5" required></textarea>
+                    </div>
+                    <div class="text-center">
+                        <button type="submit" class="btn-submit">
+                            <i class="bi bi-send"></i> Send Message
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Map -->
+    <!-- Map -->
+    <div class="map-container">
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2941.6779059031473!2d27.475443499999997!3d42.4983998!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40a694eaadbc0001%3A0x5675161e75a140d7!2sBurgas%20Center%2C%20ul.%20%22Han%20Asparuh%22%2025%2C%208000%208000%2C%208000%20Burgas%2C%20Bulgaria!5e0!3m2!1sen!2s!4v1775407853734!5m2!1sen!2s"
+                width="100%"
+                height="300"
+                style="border:0;"
+                allowfullscreen=""
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+    </div>
+</div>

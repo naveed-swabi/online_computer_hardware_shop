@@ -1,0 +1,441 @@
+﻿@page
+@model Products.DetailsModel
+@{
+    ViewData["Title"] = Model.Product.Name;
+}
+
+<style>
+    .main-product-image {
+        max-height: 500px;
+        width: 100%;
+        object-fit: contain;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    .thumbnail-image {
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        height: 80px;
+        width: 100%;
+        object-fit: cover;
+        border-radius: 8px;
+    }
+
+        .thumbnail-image:hover {
+            border-color: #007bff;
+            transform: scale(1.05);
+        }
+
+    .main-image-container {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 20px;
+    }
+
+    .quantity-input {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        text-align: center;
+        font-size: 1rem;
+    }
+
+    .add-to-cart {
+        transition: all 0.3s ease;
+    }
+
+        .add-to-cart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,123,255,0.3);
+        }
+
+    .add-to-wishlist {
+        transition: all 0.3s ease;
+    }
+
+        .add-to-wishlist:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220,53,69,0.3);
+        }
+</style>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="main-image-container mb-3">
+            <img id="mainProductImage" src="/products/@Model.Product.MainImageFileName" class="img-fluid rounded main-product-image" alt="@Model.Product.Name">
+        </div>
+
+        @if (Model.Product.ProductImages.Any())
+        {
+            <div class="row">
+                @foreach (var image in Model.Product.ProductImages)
+                {
+                    <div class="col-3 mb-2">
+                        <img src="/products/@image.ImageFileName"
+                             class="img-thumbnail thumbnail-image"
+                             alt="Product Image"
+                             onclick="changeMainImage(this.src)">
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="col-md-6">
+        <h1>@Model.Product.Name</h1>
+        <p class="text-muted">@Model.Product.Brand - @Model.Product.Category</p>
+
+        <div class="mb-3">
+            <span class="text-warning">
+                @for (int i = 1; i <= 5; i++)
+                {
+                    if (i <= Math.Round(Model.Product.AverageRating))
+                    {
+                        <i class="bi bi-star-fill"></i>
+                    }
+                    else
+                    {
+                        <i class="bi bi-star"></i>
+                    }
+                }
+            </span>
+            <span class="ms-2">(@Model.Product.ReviewCount reviews)</span>
+        </div>
+
+        <h2 class="text-primary mb-3">$@Model.Product.Price.ToString("N2")</h2>
+
+        <div class="mb-3">
+            <label for="quantity" class="form-label">Quantity:</label>
+            <div class="row">
+                <div class="col-4">
+                    <input type="number" id="quantity" class="form-control quantity-input" value="1" min="1" max="10">
+                </div>
+                <div class="col-8">
+                    <button type="button" class="btn btn-primary btn-lg w-100 add-to-cart" data-product-id="@Model.Product.Id">
+                        <i class="bi bi-cart-plus"></i> Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <button type="button" class="btn btn-outline-danger mb-3 w-100 add-to-wishlist" data-product-id="@Model.Product.Id">
+                <i class="bi bi-heart"></i> Add to Wishlist
+            </button>
+        }
+
+        <div class="card mb-3">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Description</h5>
+            </div>
+            <div class="card-body">
+                <p>@Model.Product.Description</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-8 mx-auto">
+        <h3>Customer Reviews</h3>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5>Write a Review</h5>
+                    <form method="post" asp-page-handler="AddReview">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="productId" value="@Model.Product.Id" />
+                        <div class="mb-3">
+                            <label class="form-label">Rating</label>
+                            <select name="rating" class="form-select" required>
+                                <option value="5">5 Stars</option>
+                                <option value="4">4 Stars</option>
+                                <option value="3">3 Stars</option>
+                                <option value="2">2 Stars</option>
+                                <option value="1">1 Star</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Your Review</label>
+                            <textarea name="comment" class="form-control" rows="3" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Submit Review</button>
+                    </form>
+                </div>
+            </div>
+        }
+
+        @if (Model.Product.Reviews.Any())
+        {
+            @foreach (var review in Model.Product.Reviews.OrderByDescending(r => r.CreatedAt))
+            {
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <h6 class="card-subtitle mb-2 text-muted">@review.User.FirstName @review.User.LastName</h6>
+                            <small class="text-muted">@review.CreatedAt.ToString("MMM dd, yyyy")</small>
+                        </div>
+                        <div class="text-warning mb-2">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                if (i <= review.Rating)
+                                {
+                                    <i class="bi bi-star-fill"></i>
+                                }
+                                else
+                                {
+                                    <i class="bi bi-star"></i>
+                                }
+                            }
+                        </div>
+                        <p class="card-text">@review.Comment</p>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <p class="text-muted">No reviews yet. Be the first to review this product!</p>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function changeMainImage(src) {
+            document.getElementById('mainProductImage').src = src;
+        }
+
+        function resetButton(button) {
+            button.prop('disabled', false);
+            button.html('<i class="bi bi-cart-plus"></i> Add to Cart');
+        }
+
+        function resetWishlistButton(button) {
+            button.prop('disabled', false);
+            button.html('<i class="bi bi-heart"></i> Add to Wishlist');
+        }
+
+        $(document).ready(function() {
+            checkPendingCartItems();
+
+            $('.add-to-cart').click(function() {
+                var productId = $(this).data('product-id');
+                var quantity = parseInt($('#quantity').val());
+                var button = $(this);
+
+                if (isNaN(quantity) || quantity < 1) {
+                    quantity = 1;
+                }
+                if (quantity > 10) {
+                    quantity = 10;
+                    $('#quantity').val(10);
+                    toastr.warning('Maximum quantity is 10');
+                }
+
+                button.prop('disabled', true);
+                button.html('<i class="bi bi-hourglass-split"></i>');
+
+                checkAuthStatus(productId, quantity, button);
+            });
+
+            $('.add-to-wishlist').click(function(e) {
+                e.preventDefault();
+                var productId = $(this).data('product-id');
+                var button = $(this);
+
+                if (button.prop('disabled')) return;
+
+                button.prop('disabled', true);
+                button.html('<i class="bi bi-hourglass-split"></i>');
+
+                addToWishlist(productId, button);
+            });
+        });
+
+        function checkAuthStatus(productId, quantity, button) {
+            $.ajax({
+                url: '/api/CartApi/count',
+                type: 'GET',
+                success: function() {
+                    addToCart(productId, quantity, button);
+                },
+                error: function(xhr) {
+                    if (xhr.status === 401) {
+                        storePendingCartItem(productId, quantity);
+                        toastr.warning('Please login to add items to cart');
+                        setTimeout(function() {
+                            localStorage.setItem('returnUrl', window.location.pathname);
+                            window.location.href = '/Account/Login';
+                        }, 2000);
+                        resetButton(button);
+                    } else {
+                        resetButton(button);
+                    }
+                }
+            });
+        }
+
+        function addToCart(productId, quantity, button) {
+            $.ajax({
+                url: '/api/CartApi/add',
+                type: 'POST',
+                data: 'productId=' + productId + '&quantity=' + quantity,
+                contentType: 'application/x-www-form-urlencoded',
+                dataType: 'json',
+                statusCode: {
+                    200: function(response) {
+                        if (response && response.success) {
+                            $('#cartCount').text(response.cartCount);
+                            toastr.success('Product added to cart!');
+                        } else {
+                            toastr.error('Failed to add to cart');
+                        }
+                        resetButton(button);
+                    },
+                    401: function() {
+                        storePendingCartItem(productId, quantity);
+                        toastr.warning('Please login to add items to cart');
+                        setTimeout(function() {
+                            localStorage.setItem('returnUrl', window.location.pathname);
+                            window.location.href = '/Account/Login';
+                        }, 2000);
+                        resetButton(button);
+                    },
+                    400: function(xhr) {
+                        console.log('400 Error:', xhr.responseText);
+                        toastr.error('Invalid request');
+                        resetButton(button);
+                    },
+                    500: function() {
+                        toastr.error('Server error. Please try again.');
+                        resetButton(button);
+                    }
+                },
+                error: function(xhr) {
+                    if (xhr.status !== 200 && xhr.status !== 401 && xhr.status !== 0) {
+                        toastr.error('Error adding to cart');
+                    }
+                    resetButton(button);
+                }
+            });
+        }
+
+        function addToWishlist(productId, button) {
+            $.ajax({
+                url: '/api/WishlistApi/add',
+                type: 'POST',
+                data: JSON.stringify({ productId: productId }),
+                contentType: 'application/json',
+                dataType: 'json',
+                statusCode: {
+                    200: function(response) {
+                        if (response && response.success) {
+                            toastr.success('Product added to wishlist!');
+                            if ($('#wishlistCount').length) {
+                                $('#wishlistCount').text(response.wishlistCount);
+                            }
+                        } else {
+                            toastr.error(response?.message || 'Failed to add to wishlist');
+                        }
+                        resetWishlistButton(button);
+                    },
+                    401: function() {
+                        storePendingWishlistItem(productId);
+                        toastr.warning('Please login to add items to wishlist');
+                        setTimeout(function() {
+                            localStorage.setItem('returnUrl', window.location.pathname);
+                            window.location.href = '/Account/Login';
+                        }, 2000);
+                        resetWishlistButton(button);
+                    },
+                    400: function(xhr) {
+                        console.log('400 Error:', xhr.responseText);
+                        toastr.error('Invalid request');
+                        resetWishlistButton(button);
+                    },
+                    500: function() {
+                        toastr.error('Server error. Please try again.');
+                        resetWishlistButton(button);
+                    }
+                },
+                error: function(xhr) {
+                    if (xhr.status !== 200 && xhr.status !== 401 && xhr.status !== 0) {
+                        toastr.error('Error adding to wishlist');
+                    }
+                    resetWishlistButton(button);
+                }
+            });
+        }
+
+        function storePendingCartItem(productId, quantity) {
+            let pendingItems = localStorage.getItem('pendingCartItems');
+            pendingItems = pendingItems ? JSON.parse(pendingItems) : [];
+            pendingItems.push({ productId: productId, quantity: quantity });
+            localStorage.setItem('pendingCartItems', JSON.stringify(pendingItems));
+        }
+
+        function storePendingWishlistItem(productId) {
+            let pendingItems = localStorage.getItem('pendingWishlistItems');
+            pendingItems = pendingItems ? JSON.parse(pendingItems) : [];
+            if (!pendingItems.includes(productId)) {
+                pendingItems.push(productId);
+                localStorage.setItem('pendingWishlistItems', JSON.stringify(pendingItems));
+            }
+        }
+
+        function checkPendingCartItems() {
+            var pendingItems = localStorage.getItem('pendingCartItems');
+            if (pendingItems) {
+                pendingItems = JSON.parse(pendingItems);
+                if (pendingItems.length > 0) {
+                    addMultipleToCart(pendingItems);
+                }
+            }
+        }
+
+        function addMultipleToCart(items) {
+            var itemsToAdd = [...items];
+
+            function addNext(index) {
+                if (index >= itemsToAdd.length) {
+                    localStorage.removeItem('pendingCartItems');
+                    toastr.success('All pending items added to cart!');
+                    return;
+                }
+
+                $.ajax({
+                    url: '/api/CartApi/add',
+                    type: 'POST',
+                    data: 'productId=' + itemsToAdd[index].productId + '&quantity=' + itemsToAdd[index].quantity,
+                    contentType: 'application/x-www-form-urlencoded',
+                    statusCode: {
+                        200: function(response) {
+                            if (response.success) {
+                                $('#cartCount').text(response.cartCount);
+                            }
+                            addNext(index + 1);
+                        },
+                        401: function() {
+                            addNext(index + 1);
+                        },
+                        500: function() {
+                            addNext(index + 1);
+                        }
+                    },
+                    error: function() {
+                        addNext(index + 1);
+                    }
+                });
+            }
+
+            addNext(0);
+        }
+    </script>
+}

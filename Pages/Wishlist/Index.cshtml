@@ -1,0 +1,73 @@
+﻿@page
+@model Wishlist.IndexModel
+@{
+    ViewData["Title"] = "My Wishlist";
+}
+
+<h1>My Wishlist</h1>
+
+@if (!Model.WishlistItems.Any())
+{
+    <div class="text-center py-5">
+        <i class="bi bi-heart display-1 text-muted"></i>
+        <h3 class="mt-3">Your wishlist is empty</h3>
+        <p class="text-muted">Save your favorite items to your wishlist.</p>
+        <a href="/Products" class="btn btn-primary">Browse Products</a>
+    </div>
+}
+else
+{
+    <div class="row">
+        @foreach (var item in Model.WishlistItems)
+        {
+            <div class="col-md-3 mb-4">
+                <div class="card h-100 product-card">
+                    <img src="/products/@item.Product.MainImageFileName" class="card-img-top" alt="@item.Product.Name" style="height: 200px; object-fit: cover;">
+                    <div class="card-body">
+                        <h5 class="card-title">@item.Product.Name</h5>
+                        <p class="card-text text-muted">@item.Product.Brand</p>
+                        <p class="card-text text-primary fw-bold">$@item.Product.Price.ToString("N2")</p>
+                    </div>
+                    <div class="card-footer bg-white border-0">
+                        <div class="d-grid gap-2">
+                            <a href="/Products/Details?id=@item.Product.Id" class="btn btn-outline-primary">View Details</a>
+                            <button class="btn btn-danger remove-from-wishlist" data-product-id="@item.Product.Id">
+                                <i class="bi bi-heart-fill"></i> Remove
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('.remove-from-wishlist').click(function() {
+                var productId = $(this).data('product-id');
+                var button = $(this);
+                button.prop('disabled', true);
+
+                $.ajax({
+                    url: '/api/WishlistApi/remove',
+                    type: 'POST',
+                    data: JSON.stringify({ productId: productId }),
+                    contentType: 'application/json',
+                    success: function(response) {
+                        if (response.success) {
+                            toastr.success('Item removed from wishlist');
+                            location.reload();
+                        }
+                    },
+                    error: function(xhr) {
+                        console.log('Error:', xhr.status, xhr.responseText);
+                        toastr.error('Error removing from wishlist');
+                        button.prop('disabled', false);
+                    }
+                });
+            });
+        });
+    </script>
+}

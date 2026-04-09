@@ -1,0 +1,560 @@
+﻿@page
+@model OnlineComputerPartShop.Areas.Admin.Pages.Products.EditModel
+@{
+    ViewData["Title"] = "Edit Product";
+}
+
+<style>
+    .edit-card {
+        border: none;
+        border-radius: 25px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+        overflow: hidden;
+        max-width: 900px;
+        margin: 0 auto;
+        background: white;
+    }
+
+    .edit-header {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .edit-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: rgba(255,255,255,0.1);
+            transform: rotate(45deg);
+            pointer-events: none;
+        }
+
+        .edit-header h2 {
+            margin: 15px 0 5px;
+            font-size: 2.2rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .edit-header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+    .header-icon {
+        font-size: 70px;
+        background: rgba(255,255,255,0.2);
+        width: 120px;
+        height: 120px;
+        line-height: 120px;
+        border-radius: 50%;
+        margin: 0 auto;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        border: 4px solid rgba(255,255,255,0.5);
+    }
+
+    .edit-body {
+        padding: 40px;
+        background: white;
+    }
+
+    .form-section {
+        background: #f8f9fa;
+        border-radius: 20px;
+        padding: 25px;
+        margin-bottom: 25px;
+        border: 1px solid rgba(79, 172, 254, 0.1);
+        transition: all 0.3s ease;
+    }
+
+        .form-section:hover {
+            box-shadow: 0 5px 20px rgba(79, 172, 254, 0.15);
+            border-color: rgba(79, 172, 254, 0.3);
+        }
+
+    .section-title {
+        color: #4facfe;
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid rgba(79, 172, 254, 0.2);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .section-title i {
+            font-size: 1.5rem;
+            color: #4facfe;
+        }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        color: #555;
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .form-label i {
+            color: #4facfe;
+            font-size: 1.1rem;
+        }
+
+    .form-control, .form-select {
+        border: 2px solid #f0f0f0;
+        border-radius: 12px;
+        padding: 12px 18px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #4facfe;
+            box-shadow: 0 0 0 0.2rem rgba(79, 172, 254, 0.25);
+            outline: none;
+        }
+
+    .input-group-text {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        border: none;
+        border-radius: 12px 0 0 12px;
+        font-weight: 600;
+        padding: 12px 20px;
+    }
+
+    .image-preview-container {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 20px;
+        text-align: center;
+        border: 2px dashed #4facfe;
+        transition: all 0.3s ease;
+    }
+
+        .image-preview-container:hover {
+            border-color: #00f2fe;
+            background: #f0f7ff;
+        }
+
+    .current-main-image {
+        max-height: 200px;
+        max-width: 100%;
+        border-radius: 15px;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        border: 4px solid white;
+        transition: all 0.3s ease;
+    }
+
+        .current-main-image:hover {
+            transform: scale(1.02);
+            box-shadow: 0 15px 30px rgba(79, 172, 254, 0.3);
+        }
+
+    .additional-images-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+    }
+
+    .additional-image-item {
+        position: relative;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        aspect-ratio: 1;
+    }
+
+        .additional-image-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+        }
+
+        .additional-image-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .file-input-wrapper {
+        position: relative;
+        margin-top: 15px;
+    }
+
+    .file-input-label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 15px;
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 600;
+    }
+
+        .file-input-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+        }
+
+        .file-input-label i {
+            font-size: 1.2rem;
+        }
+
+    input[type="file"] {
+        position: absolute;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        cursor: pointer;
+    }
+
+    .btn-update {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        border: none;
+        border-radius: 50px;
+        padding: 15px 40px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        box-shadow: 0 5px 15px rgba(79, 172, 254, 0.3);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .btn-update:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(79, 172, 254, 0.4);
+            color: white;
+        }
+
+    .btn-cancel {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border: none;
+        border-radius: 50px;
+        padding: 15px 40px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        box-shadow: 0 5px 15px rgba(245, 87, 108, 0.3);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+    }
+
+        .btn-cancel:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+            color: white;
+        }
+
+    .button-group {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 30px;
+    }
+
+    .validation-message {
+        color: #dc3545;
+        font-size: 0.85rem;
+        margin-top: 5px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .text-muted {
+        color: #666 !important;
+        font-size: 0.85rem;
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+        .text-muted i {
+            color: #4facfe;
+        }
+
+    /* Floating animation for icons */
+    @@keyframes float {
+        0% {
+            transform: translateY(0px);
+        }
+
+        50% {
+            transform: translateY(-5px);
+        }
+
+        100% {
+            transform: translateY(0px);
+        }
+    }
+
+    .header-icon {
+        animation: float 3s ease-in-out infinite;
+    }
+
+    /* Responsive adjustments */
+    @@media (max-width: 768px) {
+        .edit-header h2 {
+            font-size: 1.8rem;
+        }
+
+        .button-group {
+            flex-direction: column;
+        }
+
+        .btn-update, .btn-cancel {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="container py-5">
+    <div class="edit-card">
+        <div class="edit-header">
+            <div class="header-icon">
+                <i class="bi bi-pencil-fill"></i>
+            </div>
+            <h2>Edit Product</h2>
+            <p>Update product information and images</p>
+        </div>
+
+        <div class="edit-body">
+            <form method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Product.Id" name="Product.Id" value="@Model.Product.Id" />
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <!-- Basic Information Section -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="bi bi-info-circle"></i>
+                        Basic Information
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Product.Name" class="form-label">
+                            <i class="bi bi-box"></i> Product Name
+                        </label>
+                        <input asp-for="Product.Name" name="Product.Name" class="form-control" placeholder="Enter product name" />
+                        <span asp-validation-for="Product.Name" class="validation-message">
+                            <i class="bi bi-exclamation-circle"></i>
+                        </span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="Product.Brand" class="form-label">
+                                    <i class="bi bi-tag"></i> Brand
+                                </label>
+                                <input asp-for="Product.Brand" name="Product.Brand" class="form-control" placeholder="Enter brand name" />
+                                <span asp-validation-for="Product.Brand" class="validation-message">
+                                    <i class="bi bi-exclamation-circle"></i>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="Product.Category" class="form-label">
+                                    <i class="bi bi-grid"></i> Category
+                                </label>
+                                <select asp-for="Product.Category" name="Product.Category" class="form-select">
+                                    <option value="">-- Select Category --</option>
+                                    @foreach (var cat in Model.Categories)
+                                    {
+                                        <option value="@cat.Value">@cat.Text</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="Product.Category" class="validation-error"></span>
+
+                                <i class="bi bi-exclamation-circle"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Product.Price" class="form-label">
+                            <i class="bi bi-currency-dollar"></i> Price
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input asp-for="Product.Price" name="Product.Price" class="form-control" placeholder="0.00" />
+                        </div>
+                        <span asp-validation-for="Product.Price" class="validation-message">
+                            <i class="bi bi-exclamation-circle"></i>
+                        </span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Product.Description" class="form-label">
+                            <i class="bi bi-file-text"></i> Description
+                        </label>
+                        <textarea asp-for="Product.Description" name="Product.Description" class="form-control" rows="5"
+                                  placeholder="Enter detailed product description"></textarea>
+                        <span asp-validation-for="Product.Description" class="validation-message">
+                            <i class="bi bi-exclamation-circle"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Main Image Section -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="bi bi-image"></i>
+                        Main Product Image
+                    </div>
+
+                    <div class="image-preview-container">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Current Main Image</label>
+                            <div>
+                                <img src="/products/@Model.ExistingMainImage"
+                                     class="current-main-image"
+                                     alt="Current main image"
+                                     onerror="this.src='/images/no-image.png'" />
+                            </div>
+                        </div>
+
+                        <div class="file-input-wrapper">
+                            <label asp-for="MainImage" class="file-input-label">
+                                <i class="bi bi-cloud-upload"></i>
+                                Choose New Main Image
+                            </label>
+                            <input asp-for="MainImage" type="file" name="MainImage" accept="image/*" />
+                        </div>
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle"></i>
+                            Supported formats: JPG, PNG, GIF (Max 5MB)
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Additional Images Section -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="bi bi-images"></i>
+                        Additional Images
+                    </div>
+
+                    @if (Model.ExistingImages.Any())
+                    {
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Existing Images</label>
+                            <div class="additional-images-grid">
+                                @foreach (var image in Model.ExistingImages)
+                                {
+                                    <div class="additional-image-item">
+                                        <img src="/products/@image" alt="Additional product image" />
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div class="image-preview-container">
+                        <div class="file-input-wrapper">
+                            <label asp-for="AdditionalImages" class="file-input-label">
+                                <i class="bi bi-cloud-upload"></i>
+                                Add More Images
+                            </label>
+                            <input asp-for="AdditionalImages" name="AdditionalImages" type="file" accept="image/*" multiple />
+                        </div>
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle"></i>
+                            You can select multiple images (Optional)
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="button-group">
+                    <button type="submit" class="btn-update">
+                        <i class="bi bi-check-circle-fill"></i>
+                        Update Product
+                    </button>
+                    <a asp-page="Index" class="btn-cancel">
+                        <i class="bi bi-x-circle-fill"></i>
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Preview image before upload
+        document.querySelector('input[asp-for="MainImage"]')?.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // You can add live preview here if desired
+                    console.log('New main image selected:', file.name);
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Preview multiple images
+        document.querySelector('input[asp-for="AdditionalImages"]')?.addEventListener('change', function(e) {
+            const files = e.target.files;
+            if (files.length > 0) {
+                console.log(`${files.length} additional image(s) selected`);
+            }
+        });
+
+        // Character count for description
+        const descriptionInput = document.getElementById('Product_Description');
+        if (descriptionInput) {
+            descriptionInput.addEventListener('input', function() {
+                const count = this.value.length;
+                const max = 2000;
+                // You can add character counter here if needed
+            });
+        }
+    </script>
+}

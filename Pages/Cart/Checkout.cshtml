@@ -1,0 +1,166 @@
+﻿@page
+@model Cart.CheckoutModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<h1>Checkout</h1>
+
+<div class="row">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">
+                <h5>Delivery Information</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" id="checkoutForm">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.DeliveryAddress" class="form-label"></label>
+                        <textarea asp-for="Input.DeliveryAddress" class="form-control" rows="2"></textarea>
+                        <span asp-validation-for="Input.DeliveryAddress" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Payment Method</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" asp-for="Input.PaymentMethod" value="CreditCard" id="creditCard">
+                            <label class="form-check-label" for="creditCard">
+                                Credit Card (Stripe)
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" asp-for="Input.PaymentMethod" value="PayPal" id="paypal">
+                            <label class="form-check-label" for="paypal">
+                                PayPal
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" asp-for="Input.PaymentMethod" value="CashOnDelivery" id="cod">
+                            <label class="form-check-label" for="cod">
+                                Cash on Delivery
+                            </label>
+                        </div>
+                        <span asp-validation-for="Input.PaymentMethod" class="text-danger"></span>
+                    </div>
+
+                    <!-- Stripe Payment Element (shown when Credit Card selected) -->
+                    <div id="stripePaymentElement" style="display: none;">
+                        <div class="mb-3">
+                            <label class="form-label">Card Details</label>
+                            <div id="cardElement" class="form-control"></div>
+                        </div>
+                    </div>
+
+                    <!-- PayPal Button (shown when PayPal selected) -->
+                    <div id="paypalButtonContainer" style="display: none;" class="mb-3">
+                        <div id="paypal-button"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mt-3" id="placeOrderBtn">Place Order</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header">
+                <h5>Order Summary</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    @foreach (var item in Model.Cart.CartItems)
+                    {
+                        <tr>
+                            <td>@item.ProductName x @item.Quantity</td>
+                            <td class="text-end">$@item.Total.ToString("N2")</td>
+                        </tr>
+                    }
+                    <tr>
+                        <td>Subtotal:</td>
+                        <td class="text-end">$@Model.Cart.SubTotal.ToString("N2")</td>
+                    </tr>
+                    <tr>
+                        <td>Shipping:</td>
+                        <td class="text-end">$@Model.Cart.ShippingFee.ToString("N2")</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Total:</strong></td>
+                        <td class="text-end"><strong>$@Model.Cart.Total.ToString("N2")</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <!-- Stripe.js -->
+    <script src="https://js.stripe.com/v3/"></script>
+
+    <!-- PayPal SDK -->
+    <script src="https://www.paypal.com/sdk/js?client-id=test&currency=USD"></script>
+
+    <script>
+        $(document).ready(function() {
+            var stripe = Stripe('pk_test_your_publishable_key');
+            var elements = stripe.elements();
+            var card = elements.create('card');
+
+            $('input[name="Input.PaymentMethod"]').change(function() {
+                var value = $(this).val();
+
+                $('#stripePaymentElement, #paypalButtonContainer').hide();
+
+                if (value === 'CreditCard') {
+                    $('#stripePaymentElement').show();
+                    card.mount('#cardElement');
+                } else if (value === 'PayPal') {
+                    $('#paypalButtonContainer').show();
+                    renderPayPalButton();
+                }
+            });
+
+            function renderPayPalButton() {
+                paypal.Buttons({
+                    createOrder: function(data, actions) {
+                        return actions.order.create({
+                            purchase_units: [{
+                                amount: {
+                                    value: '@Model.Cart.Total.ToString("F2")'
+                                }
+                            }]
+                        });
+                    },
+                    onApprove: function(data, actions) {
+                        return actions.order.capture().then(function(details) {
+                            $('#checkoutForm').append('<input type="hidden" name="Input.PayPalOrderId" value="' + details.id + '">');
+                            $('#checkoutForm').submit();
+                        });
+                    }
+                }).render('#paypal-button');
+            }
+
+            $('#checkoutForm').submit(function(e) {
+                var paymentMethod = $('input[name="Input.PaymentMethod"]:checked').val();
+
+                if (paymentMethod === 'CreditCard') {
+                    e.preventDefault();
+
+                    stripe.createToken(card).then(function(result) {
+                        if (result.error) {
+                            toastr.error(result.error.message);
+                        } else {
+                            $('#checkoutForm').append('<input type="hidden" name="Input.StripeToken" value="' + result.token.id + '">');
+                            $('#checkoutForm').off('submit').submit();
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}

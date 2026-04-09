@@ -1,0 +1,146 @@
+﻿@page
+@model Cart.IndexModel
+@{
+    ViewData["Title"] = "Shopping Cart";
+}
+
+<h1>Shopping Cart</h1>
+
+@if (!Model.Cart.CartItems.Any())
+{
+    <div class="text-center py-5">
+        <i class="bi bi-cart-x display-1 text-muted"></i>
+        <h3 class="mt-3">Your cart is empty</h3>
+        <p class="text-muted">Looks like you haven't added any items to your cart yet.</p>
+        <a href="/Products" class="btn btn-primary">Continue Shopping</a>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    @foreach (var item in Model.Cart.CartItems)
+                    {
+                        <div class="row mb-3 cart-item" data-product-id="@item.ProductId">
+                            <div class="col-md-2">
+                                <img src="/products/@item.ProductImage" class="img-fluid rounded" alt="@item.ProductName">
+                            </div>
+                            <div class="col-md-4">
+                                <h5>@item.ProductName</h5>
+                                <p class="text-muted">Price: $@item.Price.ToString("N2")</p>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Quantity</label>
+                                <input type="number" class="form-control quantity-input" value="@item.Quantity" min="1" max="10">
+                            </div>
+                            <div class="col-md-2">
+                                <p class="fw-bold">$@item.Total.ToString("N2")</p>
+                            </div>
+                            <div class="col-md-1">
+                                <button class="btn btn-sm btn-danger remove-item">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        @if (!item.Equals(Model.Cart.CartItems.Last()))
+                        {
+                            <hr>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <td>Subtotal:</td>
+                            <td class="text-end">$@Model.Cart.SubTotal.ToString("N2")</td>
+                        </tr>
+                        <tr>
+                            <td>Shipping:</td>
+                            <td class="text-end">$@Model.Cart.ShippingFee.ToString("N2")</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Total:</strong></td>
+                            <td class="text-end"><strong>$@Model.Cart.Total.ToString("N2")</strong></td>
+                        </tr>
+                    </table>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a href="/Cart/Checkout" class="btn btn-primary w-100">Proceed to Checkout</a>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            Please <a asp-page="/Account/Login">login</a> to checkout
+                        </div>
+                    }
+
+                    <a href="/Products" class="btn btn-outline-secondary w-100 mt-2">Continue Shopping</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Update quantity
+            $('.quantity-input').change(function() {
+                var productId = $(this).closest('.cart-item').data('product-id');
+                var quantity = $(this).val();
+                var button = $(this);
+                button.prop('disabled', true);
+
+                $.ajax({
+                    url: '/api/CartApi/update',
+                    type: 'POST',
+                    data: 'productId=' + productId + '&quantity=' + quantity,
+                    contentType: 'application/x-www-form-urlencoded',
+                    success: function(response) {
+                        if (response.success) {
+                            location.reload();
+                        }
+                    },
+                    error: function(xhr) {
+                        toastr.error('Error updating cart');
+                        button.prop('disabled', false);
+                    }
+                });
+            });
+
+            // Remove item
+            $('.remove-item').click(function() {
+                var productId = $(this).closest('.cart-item').data('product-id');
+                var button = $(this);
+                button.prop('disabled', true);
+
+                $.ajax({
+                    url: '/api/CartApi/remove',
+                    type: 'POST',
+                    data: 'productId=' + productId,
+                    contentType: 'application/x-www-form-urlencoded',
+                    success: function(response) {
+                        if (response.success) {
+                            location.reload();
+                        }
+                    },
+                    error: function(xhr) {
+                        toastr.error('Error removing item from cart');
+                        button.prop('disabled', false);
+                    }
+                });
+            });
+        });
+    </script>
+}

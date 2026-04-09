@@ -1,0 +1,124 @@
+﻿@page
+@model Orders.DetailsModel
+@{
+    ViewData["Title"] = $"Order #{Model.Order.Id}";
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <h1>Order #@Model.Order.Id</h1>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Order Status</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 text-center">
+                        <span class="badge bg-@(Model.Order.OrderStatus == "Processing" ? "warning" : "success") fs-6">
+                            Processing
+                        </span>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <span class="badge bg-@(Model.Order.OrderStatus == "Shipped" ? "primary" : "secondary") fs-6">
+                            Shipped
+                        </span>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <span class="badge bg-@(Model.Order.OrderStatus == "Delivered" ? "success" : "secondary") fs-6">
+                            Delivered
+                        </span>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <span class="badge bg-@(Model.Order.OrderStatus == "Cancelled" ? "danger" : "secondary") fs-6">
+                            Cancelled
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Order Items</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Order.OrderItems)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="/products/@item.Product.MainImageFileName" alt="@item.Product.Name" style="width: 50px; height: 50px; object-fit: cover;" class="me-2">
+                                        @item.Product.Name
+                                    </div>
+                                </td>
+                                <td>$@item.UnitPrice.ToString("N2")</td>
+                                <td>@item.Quantity</td>
+                                <td>$@item.TotalPrice.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Order Summary</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td>Order Date:</td>
+                        <td class="text-end">@Model.Order.CreatedAt.ToString("MMM dd, yyyy HH:mm")</td>
+                    </tr>
+                    <tr>
+                        <td>Payment Method:</td>
+                        <td class="text-end">@Model.Order.PaymentMethod</td>
+                    </tr>
+                    <tr>
+                        <td>Payment Status:</td>
+                        <td class="text-end">
+                            <span class="badge bg-@(Model.Order.PaymentStatus == "Paid" ? "success" : "warning")">
+                                @Model.Order.PaymentStatus
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Subtotal:</td>
+                        <td class="text-end">$@Model.Order.SubTotal.ToString("N2")</td>
+                    </tr>
+                    <tr>
+                        <td>Shipping:</td>
+                        <td class="text-end">$@Model.Order.ShippingFee.ToString("N2")</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Total:</strong></td>
+                        <td class="text-end"><strong>$@Model.Order.TotalAmount.ToString("N2")</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5>Delivery Address</h5>
+            </div>
+            <div class="card-body">
+                <p>@Model.Order.DeliveryAddress</p>
+            </div>
+        </div>
+    </div>
+</div>

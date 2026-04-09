@@ -1,0 +1,295 @@
+﻿@page
+@model Products.IndexModel
+@{
+    ViewData["Title"] = "Products";
+}
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1>Computer Parts</h1>
+    </div>
+    <div class="col-md-4">
+        <form method="get" class="d-flex">
+            <input type="text" name="SearchTerm" class="form-control me-2" placeholder="Search products..." value="@Model.SearchModel.SearchTerm">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-search"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Filters Sidebar -->
+    <div class="col-md-3">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Filters</h5>
+            </div>
+            <div class="card-body">
+                <form method="get" id="filterForm">
+                    <input type="hidden" name="SearchTerm" value="@Model.SearchModel.SearchTerm" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Category</label>
+                        <select name="Category" class="form-select" onchange="this.form.submit()">
+                            <option value="">All Categories</option>
+                            @foreach (var category in Model.Categories)
+                            {
+                                <option value="@category" selected="@(Model.SearchModel.Category == category)">
+                                    @category
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Brand</label>
+                        <select name="Brand" class="form-select" onchange="this.form.submit()">
+                            <option value="">All Brands</option>
+                            @foreach (var brand in Model.Brands)
+                            {
+                                <option value="@brand" selected="@(Model.SearchModel.Brand == brand)">
+                                    @brand
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Price Range</label>
+                        <div class="row">
+                            <div class="col-6">
+                                <input type="number" name="MinPrice" class="form-control" placeholder="Min" value="@Model.SearchModel.MinPrice">
+                            </div>
+                            <div class="col-6">
+                                <input type="number" name="MaxPrice" class="form-control" placeholder="Max" value="@Model.SearchModel.MaxPrice">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Sort By</label>
+                        <select name="SortBy" class="form-select" onchange="this.form.submit()">
+                            <option value="newest" selected="@(Model.SearchModel.SortBy == "newest")">Newest</option>
+                            <option value="price_asc" selected="@(Model.SearchModel.SortBy == "price_asc")">Price: Low to High</option>
+                            <option value="price_desc" selected="@(Model.SearchModel.SortBy == "price_desc")">Price: High to Low</option>
+                            <option value="name_asc" selected="@(Model.SearchModel.SortBy == "name_asc")">Name: A to Z</option>
+                            <option value="name_desc" selected="@(Model.SearchModel.SortBy == "name_desc")">Name: Z to A</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
+                    <a href="/Products" class="btn btn-outline-secondary w-100 mt-2">Clear Filters</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="col-md-9">
+        <div class="row">
+            @foreach (var product in Model.Products)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 product-card">
+                        <img src="/products/@product.MainImageFileName" class="card-img-top" alt="@product.Name" style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title">@product.Name</h5>
+                            <p class="card-text text-muted">@product.Brand</p>
+                            <p class="card-text">
+                                <span class="text-warning">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        if (i <= Math.Round(product.AverageRating))
+                                        {
+                                            <i class="bi bi-star-fill"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-star"></i>
+                                        }
+                                    }
+                                </span>
+                                <span class="ms-2">(@product.ReviewCount)</span>
+                            </p>
+                            <p class="card-text text-primary fw-bold fs-5">$@product.Price.ToString("N2")</p>
+                        </div>
+                        <div class="card-footer bg-white border-0">
+                            <div class="d-grid gap-2">
+                                <a href="/Products/Details?id=@product.Id" class="btn btn-outline-primary">View Details</a>
+                                <button class="btn btn-primary add-to-cart" data-product-id="@product.Id">
+                                    <i class="bi bi-cart-plus"></i> Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination -->
+        @if (Model.TotalPages > 1)
+        {
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(Model.SearchModel.PageNumber == 1 ? "disabled" : "")">
+                        <a class="page-link" href="@Model.GetPageUrl(Model.SearchModel.PageNumber - 1)">Previous</a>
+                    </li>
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.SearchModel.PageNumber ? "active" : "")">
+                            <a class="page-link" href="@Model.GetPageUrl(i)">@i</a>
+                        </li>
+                    }
+                    <li class="page-item @(Model.SearchModel.PageNumber == Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link" href="@Model.GetPageUrl(Model.SearchModel.PageNumber + 1)">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Check for pending cart items after login
+            checkPendingCartItems();
+
+            $('.add-to-cart').click(function() {
+                var productId = $(this).data('product-id');
+                var button = $(this);
+
+                button.prop('disabled', true);
+                button.html('<i class="bi bi-hourglass-split"></i>');
+
+                // First check if user is authenticated via API
+                checkAuthStatus(productId, button);
+            });
+
+            $('#searchInput').keypress(function(e) {
+                if (e.which == 13) {
+                    applySearch();
+                }
+            });
+        });
+
+        function checkAuthStatus(productId, button) {
+            $.ajax({
+                url: '/api/CartApi/count',
+                type: 'GET',
+                success: function() {
+                    // User is authenticated, add to cart
+                    addToCart(productId, button);
+                },
+                error: function(xhr) {
+                    if (xhr.status === 401) {
+                        // User not authenticated, store in localStorage
+                        storePendingCartItem(productId);
+                        toastr.warning('Please login to add items to cart');
+                        setTimeout(function() {
+                            // Store current URL to return after login
+                            localStorage.setItem('returnUrl', window.location.pathname);
+                            window.location.href = '/Account/Login';
+                        }, 2000);
+                        button.prop('disabled', false);
+                        button.html('<i class="bi bi-cart-plus"></i>');
+                    } else {
+                        toastr.error('Error checking authentication');
+                        button.prop('disabled', false);
+                        button.html('<i class="bi bi-cart-plus"></i>');
+                    }
+                }
+            });
+        }
+
+        function addToCart(productId, button) {
+            $.ajax({
+                url: '/api/CartApi/add',
+                type: 'POST',
+                data: 'productId=' + productId + '&quantity=1',
+                contentType: 'application/x-www-form-urlencoded',
+                success: function(response) {
+                    if (response.success) {
+                        $('#cartCount').text(response.cartCount);
+                        toastr.success('Product added to cart!');
+                    }
+                    button.prop('disabled', false);
+                    button.html('<i class="bi bi-cart-plus"></i>');
+                },
+                error: function(xhr) {
+                    if (xhr.status === 401) {
+                        toastr.warning('Session expired. Please login again.');
+                        setTimeout(function() {
+                            window.location.href = '/Account/Login';
+                        }, 2000);
+                    } else {
+                        toastr.error('Error adding to cart');
+                    }
+                    button.prop('disabled', false);
+                    button.html('<i class="bi bi-cart-plus"></i>');
+                }
+            });
+        }
+
+        function storePendingCartItem(productId) {
+            let pendingItems = localStorage.getItem('pendingCartItems');
+            pendingItems = pendingItems ? JSON.parse(pendingItems) : [];
+            pendingItems.push(productId);
+            localStorage.setItem('pendingCartItems', JSON.stringify(pendingItems));
+        }
+
+        function checkPendingCartItems() {
+            var pendingItems = localStorage.getItem('pendingCartItems');
+            if (pendingItems) {
+                pendingItems = JSON.parse(pendingItems);
+                if (pendingItems.length > 0) {
+                    // Add all pending items to cart
+                    addMultipleToCart(pendingItems);
+                }
+            }
+        }
+
+        function addMultipleToCart(productIds) {
+            var itemsToAdd = [...productIds];
+
+            function addNext(index) {
+                if (index >= itemsToAdd.length) {
+                    // All items added
+                    localStorage.removeItem('pendingCartItems');
+                    toastr.success('All pending items added to cart!');
+                    return;
+                }
+
+                $.ajax({
+                    url: '/api/CartApi/add',
+                    type: 'POST',
+                    data: 'productId=' + itemsToAdd[index] + '&quantity=1',
+                    contentType: 'application/x-www-form-urlencoded',
+                    success: function(response) {
+                        if (response.success) {
+                            $('#cartCount').text(response.cartCount);
+                            addNext(index + 1);
+                        }
+                    },
+                    error: function() {
+                        addNext(index + 1); // Skip failed items
+                    }
+                });
+            }
+
+            addNext(0);
+        }
+
+        function applySearch() {
+            var searchTerm = document.getElementById('searchInput').value;
+            window.location.href = '/Products?searchTerm=' + encodeURIComponent(searchTerm);
+        }
+
+        function applyPriceFilter() {
+            var min = document.getElementById('minPrice').value;
+            var max = document.getElementById('maxPrice').value;
+            window.location.href = '/Products?minPrice=' + min + '&maxPrice=' + max;
+        }
+    </script>
+}
